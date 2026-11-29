@@ -24,7 +24,22 @@
     overscroll-behavior: none;
   }
 
-  header { padding: 28px 32px 8px; }
+  header { padding: 28px 32px 8px; display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+
+  /* ====== Filter buttons (top right): Alle / Basic / Premium ====== */
+  .filters {
+    flex-shrink: 0; margin-top: 4px; display: flex;
+    border: 2px solid var(--accent); border-radius: 12px; overflow: hidden;
+    background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.12);
+  }
+  .filters button {
+    border: 0; background: transparent; cursor: pointer;
+    padding: 16px 24px; font: inherit; font-size: clamp(15px, 1.3vw, 20px); font-weight: 700;
+    color: var(--accent);
+  }
+  .filters button + button { border-left: 2px solid var(--accent); }
+  .filters button.active { background: var(--accent); color: #fff; }
+  .filters button:active { filter: brightness(.92); }
   header h1 { margin: 0; font-size: clamp(26px, 3vw, 44px); font-weight: 700; letter-spacing: .02em; }
   header p  { margin: 6px 0 0; font-size: clamp(15px, 1.4vw, 20px); color: #666; }
 
@@ -133,8 +148,15 @@
 <body>
 
 <header>
-  <h1>Unsere Lederfarben</h1>
-  <p>Tippen Sie auf eine Farbe, um sie zu vergrößern</p>
+  <div>
+    <h1>Farbkarte Maßschuhe</h1>
+    <p>Tippen Sie auf eine Farbe, um sie zu vergrößern</p>
+  </div>
+  <div class="filters" id="filters">
+    <button data-filter="all" class="active">Alle Farben</button>
+    <button data-filter="basic">Nur Basic</button>
+    <button data-filter="premium">Nur Premium</button>
+  </div>
 </header>
 
 <main class="grid" id="grid"></main>
@@ -159,23 +181,21 @@
    premium: true → shows a "PREMIUM" badge in the top right corner
    ===================================================================== */
 const COLOURS = [
-  // Puresoft
+  { name: "Weiß",          line: "Sportlux", code: "M181", img: "sportlux_bianco_m181.png",      color: "#ebe6dc" },
+  { name: "Schwarz",       line: "Puresoft", code: "M518", img: "puresoft_notte_m518.png",       color: "#1f2433" },
+  { name: "Grau",          line: "Puresoft", code: "M587", img: "puresoft_ferro_m587.png",       color: "#5d5c59" },
+  { name: "Taupe",         line: "Puresoft", code: "M512", img: "puresoft_taupe_m512.png",       color: "#796a5c", premium: true },
   { name: "Braun",         line: "Puresoft", code: "M514", img: "puresoft_brandy_m514.png",      color: "#8a4a26" },
   { name: "Beige",         line: "Puresoft", code: "M510", img: "puresoft_beige_510.png",        color: "#c6b497" },
-  { name: "Denim blau",    line: "Puresoft", code: "M561", img: "puresoft_denim_m561.png",       color: "#3e5470" },
-  { name: "Grau",          line: "Puresoft", code: "M587", img: "puresoft_ferro_m587.png",       color: "#5d5c59" },
-  { name: "Schwarz",       line: "Puresoft", code: "M518", img: "puresoft_notte_m518.png",       color: "#1f2433" },
   { name: "Gold",          line: "Puresoft", code: "M589", img: "puresoft_ocre_m589.png",        color: "#b5853a" },
-  { name: "Taupe",         line: "Puresoft", code: "M512", img: "puresoft_taupe_m512.png",       color: "#796a5c" },
-  // Sportlux
-  { name: "Weiß",          line: "Sportlux", code: "M181", img: "sportlux_bianco_m181.png",      color: "#ebe6dc" },
-  { name: "Electric blau", line: "Sportlux", code: "M193", img: "sportlux_electric_m193.png",    color: "#2457b8" },
-  { name: "Rot",           line: "Sportlux", code: "M183", img: "sportlux_espadrillas_m183.png", color: "#a3242a" },
-  { name: "Grün",          line: "Sportlux", code: "M194", img: "sportlux_frog_m194.png",        color: "#4f7a3a" },
+  { name: "Denim blau",    line: "Puresoft", code: "M561", img: "puresoft_denim_m561.png",       color: "#3e5470" },
+  { name: "Electric blau", line: "Sportlux", code: "M193", img: "sportlux_electric_m193.png",    color: "#2457b8", premium: true },
+  { name: "Rot",           line: "Sportlux", code: "M183", img: "sportlux_espadrillas_m183.png", color: "#a3242a", premium: true },
+  { name: "Grün",          line: "Sportlux", code: "M194", img: "sportlux_frog_m194.png",        color: "#4f7a3a", premium: true },
   // Gator
-  { name: "Mokka",         line: "Gator",    code: "M228", img: "gator_moka_m228.png",           color: "#5a3b2c" },
-  { name: "Schwarz",       line: "Gator",    code: "M229", img: "gator_nero_m229.png",           color: "#1b1b1b" },
-  { name: "Teak",          line: "Gator",    code: "M230", img: "gator_teak_m230.png",           color: "#8b5a2f" },
+  { name: "Mokka",         line: "Gator",    code: "M228", img: "gator_moka_m228.png",           color: "#5a3b2c", premium: true },
+  { name: "Schwarz",       line: "Gator",    code: "M229", img: "gator_nero_m229.png",           color: "#1b1b1b", premium: true },
+  { name: "Teak",          line: "Gator",    code: "M230", img: "gator_teak_m230.png",           color: "#8b5a2f", premium: true },
   // Bombay & Doshi
   { name: "Schwarz",       line: "Bombay",   code: "M157", img: "bombay_nero_m157.png",          color: "#1c1c1c", premium: true },
   { name: "Beige",         line: "Doshi",    code: "M780", img: "doshi_beige_m780.png",          color: "#cdb995", premium: true }
@@ -185,12 +205,18 @@ const COLOURS = [
    so the next customer always sees the full overview. 0 = never. */
 const AUTO_CLOSE_SECONDS = 45;
 
+/* After this many seconds without any touch, the page goes back to showing
+   ALL colours (so the next customer doesn't see a filtered list). 0 = never. */
+const RESET_FILTER_SECONDS = 90;
+
 /* --------------------------------------------------------------------- */
 const grid = document.getElementById("grid");
 const overlay = document.getElementById("overlay");
 const big = document.getElementById("big");
 const counter = document.getElementById("counter");
-let current = -1, idleTimer = null;
+let current = -1, idleTimer = null, resetTimer = null;
+let filter = "all";      // "all", "basic" or "premium"
+let visible = COLOURS;   // the colours currently shown
 
 function fillHTML(c) {
   const img = c.img ? `--img:url('${c.img}');` : "";
@@ -200,24 +226,51 @@ function labelHTML(c) {
   return (c.premium ? `<span class="badge">Premium</span>` : "") + `<div class="label"><span class="name">${c.name}</span><span class="code">${c.line ? c.line + " &middot; " : ""}${c.code}</span></div>`;
 }
 
-COLOURS.forEach((c, i) => {
-  const b = document.createElement("button");
-  b.className = "tile";
-  b.setAttribute("aria-label", `${c.name} ${c.code}`);
-  b.innerHTML = `<div class="swatch">${fillHTML(c)}</div>${labelHTML(c)}<span class="chev">&#x203A;</span>`;
-  b.addEventListener("click", () => openAt(i));
-  grid.appendChild(b);
-});
+function buildGrid() {
+  visible = filter === "basic"   ? COLOURS.filter(c => !c.premium)
+          : filter === "premium" ? COLOURS.filter(c =>  c.premium)
+          : COLOURS;
+  grid.innerHTML = "";
+  visible.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.className = "tile";
+    b.setAttribute("aria-label", `${c.name} ${c.code}`);
+    b.innerHTML = `<div class="swatch">${fillHTML(c)}</div>${labelHTML(c)}<span class="chev">&#x203A;</span>`;
+    b.addEventListener("click", () => openAt(i));
+    grid.appendChild(b);
+  });
+  document.querySelectorAll("#filters button").forEach(btn =>
+    btn.classList.toggle("active", btn.dataset.filter === filter));
+}
+function setFilter(f) {
+  filter = f;
+  buildGrid();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("#filters button").forEach(btn =>
+  btn.addEventListener("click", () => setFilter(btn.dataset.filter)));
+buildGrid();
+
+/* Any touch restarts the "back to all colours" timer */
+function resetFilterTimer() {
+  clearTimeout(resetTimer);
+  if (RESET_FILTER_SECONDS > 0) resetTimer = setTimeout(() => {
+    close();
+    if (filter !== "all") setFilter("all");
+  }, RESET_FILTER_SECONDS * 1000);
+}
+["pointerdown", "touchstart", "keydown"].forEach(ev =>
+  document.addEventListener(ev, resetFilterTimer, { passive: true }));
 
 function render() {
-  const c = COLOURS[current];
+  const c = visible[current];
   big.innerHTML = fillHTML(c) + labelHTML(c);
   big.style.animation = "none"; void big.offsetWidth; big.style.animation = "";
-  counter.textContent = `${current + 1} / ${COLOURS.length}`;
+  counter.textContent = `${current + 1} / ${visible.length}`;
 }
 function openAt(i) { current = i; render(); overlay.classList.add("open"); resetIdle(); }
 function close()   { overlay.classList.remove("open"); current = -1; clearTimeout(idleTimer); }
-function step(d)   { current = (current + d + COLOURS.length) % COLOURS.length; render(); resetIdle(); }
+function step(d)   { current = (current + d + visible.length) % visible.length; render(); resetIdle(); }
 function resetIdle() {
   clearTimeout(idleTimer);
   if (AUTO_CLOSE_SECONDS > 0) idleTimer = setTimeout(close, AUTO_CLOSE_SECONDS * 1000);
