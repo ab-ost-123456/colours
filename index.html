@@ -26,7 +26,7 @@
 
   header { padding: 28px 32px 8px; display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
 
-  /* ====== Filter buttons (top right): Alle / Basic / Premium ====== */
+  /* ====== Filter buttons (top right): Basic (non-premium only) / Premium (all colours) ====== */
   .filters {
     flex-shrink: 0; margin-top: 4px; display: flex;
     border: 2px solid var(--accent); border-radius: 12px; overflow: hidden;
@@ -153,9 +153,8 @@
     <p>Tippen Sie auf eine Farbe, um sie zu vergrößern</p>
   </div>
   <div class="filters" id="filters">
-    <button data-filter="all" class="active">Alle Farben</button>
-    <button data-filter="basic">Nur Basic</button>
-    <button data-filter="premium">Nur Premium</button>
+    <button data-filter="basic">Basic Farben</button>
+    <button data-filter="all" class="active">Premium Farben</button>
   </div>
 </header>
 
@@ -215,7 +214,7 @@ const overlay = document.getElementById("overlay");
 const big = document.getElementById("big");
 const counter = document.getElementById("counter");
 let current = -1, idleTimer = null, resetTimer = null;
-let filter = "all";      // "all", "basic" or "premium"
+let filter = "all";      // "all" (Premium Farben) or "basic" (Basic Farben)
 let visible = COLOURS;   // the colours currently shown
 
 function fillHTML(c) {
@@ -227,9 +226,8 @@ function labelHTML(c) {
 }
 
 function buildGrid() {
-  visible = filter === "basic"   ? COLOURS.filter(c => !c.premium)
-          : filter === "premium" ? COLOURS.filter(c =>  c.premium)
-          : COLOURS;
+  visible = filter === "basic" ? COLOURS.filter(c => !c.premium)   // Basic Farben: only non-premium
+          : COLOURS;                                                // Premium Farben: all colours
   grid.innerHTML = "";
   visible.forEach((c, i) => {
     const b = document.createElement("button");
