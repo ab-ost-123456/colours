@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Farbkarte Massschuhe Premium</title>
+<title>Unsere Lederfarben</title>
 <style>
   /* ====== Easy-to-change settings ====== */
   :root {
@@ -116,12 +116,24 @@
   .prev  { left: 24px;  top: 50%; margin-top: -38px; }
   .next  { right: 24px; top: 50%; margin-top: -38px; }
   .counter { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; color: #ccc; font-size: 18px; z-index: 60; }
+
+  /* ====== Premium badge (top right) ====== */
+  .badge {
+    position: absolute; top: 12px; right: 12px; z-index: 4;
+    padding: 6px 12px; border-radius: 4px;
+    background: rgba(0,0,0,.55); color: #fff;
+    border: 1px solid rgba(255,255,255,.7);
+    font-size: clamp(11px, 1vw, 15px); font-weight: 700;
+    letter-spacing: .14em; text-transform: uppercase;
+    backdrop-filter: blur(2px);
+  }
+  .big .badge { top: 24px; right: 24px; padding: 9px 18px; font-size: clamp(15px, 1.6vw, 22px); }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>Unsere Lederfarben</h1>
+  <h1>Farbkarte Maßschuhe</h1>
   <p>Tippen Sie auf eine Farbe, um sie zu vergrößern</p>
 </header>
 
@@ -144,26 +156,27 @@
           If the file is missing, the tile falls back to "color" with a
           leather-grain texture, so the page always works.
    color: fallback colour (approximate — tweak to taste)
+   premium: true → shows a "PREMIUM" badge in the top right corner
    ===================================================================== */
 const COLOURS = [
   { name: "Weiß",          line: "Sportlux", code: "M181", img: "sportlux_bianco_m181.png",      color: "#ebe6dc" },
   { name: "Schwarz",       line: "Puresoft", code: "M518", img: "puresoft_notte_m518.png",       color: "#1f2433" },
   { name: "Grau",          line: "Puresoft", code: "M587", img: "puresoft_ferro_m587.png",       color: "#5d5c59" },
-  { name: "Taupe",         line: "Puresoft", code: "M512", img: "puresoft_taupe_m512.png",       color: "#796a5c" },
+  { name: "Taupe",         line: "Puresoft", code: "M512", img: "puresoft_taupe_m512.png",       color: "#796a5c", premium. true },
   { name: "Braun",         line: "Puresoft", code: "M514", img: "puresoft_brandy_m514.png",      color: "#8a4a26" },
   { name: "Beige",         line: "Puresoft", code: "M510", img: "puresoft_beige_510.png",        color: "#c6b497" },
-  { name: "Gold",          line: "Puresoft", code: "M589", img: "puresoft_ocre_m589.png",        color: "#b5853a" },
+  { name: "Gold",          line: "Puresoft", code: "M589", img: "puresoft_ocre_m589.png",        color: "#b5853a", premium. true },
   { name: "Denim blau",    line: "Puresoft", code: "M561", img: "puresoft_denim_m561.png",       color: "#3e5470" },
-  { name: "Himmelblau", line: "Sportlux", code: "M193", img: "sportlux_electric_m193.png",    color: "#2457b8" },
+  { name: "Himmelblau", line: "Sportlux", code: "M193", img: "sportlux_electric_m193.png",       color: "#2457b8", premium. true },
   { name: "Rot",           line: "Sportlux", code: "M183", img: "sportlux_espadrillas_m183.png", color: "#a3242a" },
-  { name: "Grün",          line: "Sportlux", code: "M194", img: "sportlux_frog_m194.png",        color: "#4f7a3a" },
+  { name: "Grün",          line: "Sportlux", code: "M194", img: "sportlux_frog_m194.png",        color: "#4f7a3a", premium. true },
   // Gator
-  { name: "Mokka",         line: "Gator",    code: "M228", img: "gator_moka_m228.png",           color: "#5a3b2c" },
-  { name: "Schwarz",       line: "Gator",    code: "M229", img: "gator_nero_m229.png",           color: "#1b1b1b" },
-  { name: "Teak",          line: "Gator",    code: "M230", img: "gator_teak_m230.png",           color: "#8b5a2f" },
+  { name: "Mokka",         line: "Gator",    code: "M228", img: "gator_moka_m228.png",           color: "#5a3b2c", premium. true },
+  { name: "Schwarz",       line: "Gator",    code: "M229", img: "gator_nero_m229.png",           color: "#1b1b1b", premium. true },
+  { name: "Teak",          line: "Gator",    code: "M230", img: "gator_teak_m230.png",           color: "#8b5a2f", premium. true },
   // Bombay & Doshi
-  { name: "Schwarz",       line: "Bombay",   code: "M157", img: "bombay_nero_m157.png",          color: "#1c1c1c" },
-  { name: "Beige",         line: "Doshi",    code: "M780", img: "doshi_beige_m780.png",          color: "#cdb995" }
+  { name: "Schwarz",       line: "Bombay",   code: "M157", img: "bombay_nero_m157.png",          color: "#1c1c1c", premium. true },
+  { name: "Beige",         line: "Doshi",    code: "M780", img: "doshi_beige_m780.png",          color: "#cdb995", premium. true }
 ];
 
 /* Close the enlarged view automatically after this many seconds without a touch,
@@ -182,7 +195,7 @@ function fillHTML(c) {
   return `<div class="fill" style="--c:${c.color};${img}"></div>`;
 }
 function labelHTML(c) {
-  return `<div class="label"><span class="name">${c.name}</span><span class="code">${c.line ? c.line + " &middot; " : ""}${c.code}</span></div>`;
+  return (c.premium ? `<span class="badge">Premium</span>` : "") + `<div class="label"><span class="name">${c.name}</span><span class="code">${c.line ? c.line + " &middot; " : ""}${c.code}</span></div>`;
 }
 
 COLOURS.forEach((c, i) => {
